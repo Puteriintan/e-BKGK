@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-BKGK SK Mantin | Spatial Glass Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        coral: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            400: '#fb923c',
+                            500: '#ff6b35',
+                            600: '#ea580c',
+                        },
+                        glass: {
+                            light: 'rgba(255, 255, 255, 0.65)',
+                            dark: 'rgba(30, 41, 59, 0.75)',
+                            card: 'rgba(255, 255, 255, 0.85)',
+                            border: 'rgba(255, 255, 255, 0.4)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ambient Blur Background mimicking luxury spatial interior room */
+        body {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 107, 53, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
+                url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Glassmorphism Panels */
+        .spatial-glass {
+            background: rgba(245, 243, 240, 0.68);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .spatial-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .spatial-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 30px -5px rgba(0, 0, 0, 0.08);
+            border-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .dark-glass-panel {
+            background: rgba(30, 35, 45, 0.78);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+
+        /* Active Navigation Link */
+        .nav-active {
+            background-color: #ff6b35 !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.4);
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-4 md:p-6 min-h-screen flex items-center justify-center text-slate-800">
+
+    <div class="spatial-glass w-full max-w-[1580px] min-h-[920px] rounded-[36px] p-3 sm:p-5 flex flex-col md:flex-row gap-4 relative overflow-hidden">
+
+        <!-- LEFT FLOATING GLASS SIDEBAR -->
+        <aside class="w-full md:w-20 bg-white/70 backdrop-blur-xl border border-white/60 rounded-3xl p-3 flex md:flex-col items-center justify-between md:justify-start gap-4 md:gap-5 shadow-xl z-30 flex-shrink-0">
+            <!-- App Logo & Brand -->
+            <div class="flex flex-col items-center space-y-1">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-white shadow-lg shadow-orange-500/30 flex-shrink-0">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <span class="font-extrabold text-[9px] text-slate-900 tracking-tight hidden md:block">e-BKGK</span>
+            </div>
+
+            <div class="flex md:flex-col items-center justify-center gap-2 md:gap-3 w-full overflow-x-auto md:overflow-visible">
+                <button onclick="switchTab('utama')" id="nav-utama" title="Dashboard Utama" class="nav-btn nav-active w-10 h-10 rounded-2xl flex items-center justify-center text-sm transition text-slate-500 hover:text-slate-900 hover:bg-white/60">
+                    <i class="fa-solid fa-border-all"></i>
+                </button>
+                <button onclick="switchTab('organisasi')" id="nav-organisasi" title="Carta Organisasi" class="nav-btn w-10 h-10 rounded-2xl flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-white/60 transition text-sm">
+                    <i class="fa-solid fa-sitemap"></i>
+                </button>
+                <button onclick="switchTab('perancangan')" id="nav-perancangan" title="Perancangan Tahunan" class="nav-btn w-10 h-10 rounded-2xl flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-white/60 transition text-sm">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </button>
+                <!-- BARU: Laporan Aktiviti Program -->
+                <button onclick="switchTab('laporan')" id="nav-laporan" title="Laporan Aktiviti Program" class="nav-btn w-10 h-10 rounded-2xl flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-white/60 transition text-sm">
+                    <i class="fa-solid fa-file-lines"></i>
+                </button>
+                <button onclick="openModal('addMemoModal')" title="Tambah Memo" class="w-10 h-10 rounded-2xl flex items-center justify-center text-coral-600 bg-orange-100/80 hover:bg-orange-200/80 transition text-sm font-bold">
+                    <i class="fa-solid fa-circle-plus"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Mode Switcher -->
+            <div class="flex md:flex-col items-center space-y-2 bg-white/80 border border-slate-200/80 p-1 rounded-2xl shadow-inner md:mt-auto">
+                <button onclick="showToast('Mod Siang Aktif')" class="w-7 h-7 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-sun text-xs"></i>
+                </button>
+                <button onclick="showToast('Mod Malam Aktif')" class="w-7 h-7 rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-moon text-xs"></i>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0 space-y-4 overflow-y-auto pr-1">
+
+            <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1 px-2">
+                <!-- Greeting & Subtitle -->
+                <div>
+                    <h1 id="pageTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                        <span>Selamat Datang ke Portal e-BKGK</span>
+                        <span class="inline-block animate-bounce">👋</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">Badan Kebajikan Guru & Kakitangan SK Mantin • Sesi 2026</p>
+                </div>
+
+                <!-- Spatial Search & Actions -->
+                <div class="flex items-center space-x-3">
+                    <div class="relative flex-1 sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="globalSearch" onkeyup="handleGlobalSearch()" placeholder="Cari memo, program, ahli..." class="w-full bg-white/70 border border-white/80 rounded-2xl pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-coral-500/50 shadow-sm transition">
+                    </div>
+
+                    <!-- Notification Button -->
+                    <button onclick="showToast('Tiada pengumuman baharu buat masa ini.')" class="w-9 h-9 rounded-2xl bg-white/70 border border-white/80 flex items-center justify-center text-slate-600 hover:text-coral-500 transition shadow-sm relative">
+                        <i class="fa-regular fa-bell text-sm"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-coral-500 rounded-full ring-2 ring-white"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD UTAMA -->
+            <section id="tab-utama" class="tab-content space-y-4">
+                
+                <!-- 1. 4 KAD STATISTIK UTAMA (METRIC WIDGETS) -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Stat 1: Jumlah Ahli -->
+                    <div onclick="openMembersModal()" class="spatial-card rounded-2xl p-4 flex flex-col justify-between cursor-pointer group hover:ring-2 hover:ring-coral-500/50 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">Jumlah Ahli BKGK</span>
+                            <div class="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold group-hover:bg-orange-500 group-hover:text-white transition">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">106 <span class="text-xs font-semibold text-slate-500">Orang</span></h3>
+                            <p class="text-[10px] text-emerald-600 font-bold mt-0.5"><i class="fa-solid fa-arrow-up text-[9px] mr-0.5"></i>95 Guru + 11 Staf (Klik Senarai)</p>
+                        </div>
+                    </div>
+
+                    <!-- Stat 2: Kutipan Yuran -->
+                    <div class="spatial-card rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">Kutipan Yuran 2026</span>
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">RM 6064.76</h3>
+                            <p class="text-[10px] text-rose-500 font-bold mt-0.5"><i class="fa-solid fa-chart-line text-[9px] mr-0.5"></i>Baki akaun terkini</p>
+                        </div>
+                    </div>
+
+                    <!-- Stat 3: Bantuan Kebajikan -->
+                    <div onclick="openWelfareModal()" class="spatial-card rounded-2xl p-4 flex flex-col justify-between cursor-pointer group hover:ring-2 hover:ring-emerald-500/50 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">Bantuan Kebajikan</span>
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold group-hover:bg-emerald-500 group-hover:text-white transition shadow-sm" title="Klik untuk lihat senarai penerima">
+                                <i class="fa-solid fa-hand-holding-heart"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">14 <span class="text-xs font-semibold text-slate-500">Penerima</span></h3>
+                            <p class="text-[10px] text-emerald-600 font-bold mt-0.5"><i class="fa-solid fa-circle-check text-[9px] mr-0.5"></i>Pernikahan, Musibah & Keraian (Klik Senarai)</p>
+                        </div>
+                    </div>
+
+                    <!-- Stat 4: Program Selesai -->
+                    <div class="spatial-card rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">Aktiviti Takwim</span>
+                            <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">11 <span class="text-xs font-semibold text-slate-500">Program</span></h3>
+                            <p class="text-[10px] text-blue-600 font-bold mt-0.5"><i class="fa-solid fa-star text-[9px] mr-0.5"></i>Takwim 2026 Aktif</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Pengumuman Terkini Card -->
+                    <div class="lg:col-span-2 spatial-card rounded-3xl p-5 flex flex-col justify-between space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/60 pb-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-bullhorn text-coral-500"></i>
+                                    <span>Pengumuman Terkini</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 font-medium">Notis dan makluman rasmi BKGK SK Mantin Sesi 2026</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="openModal('addMemoModal')" class="bg-coral-500 hover:bg-orange-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-md shadow-orange-500/20 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                    <span>Tambah Memo</span>
+                                </button>
+                                <button onclick="showToast('Menampilkan semua pengumuman BKGK')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                                    <span>Lihat Semua</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Senarai Pengumuman -->
+                        <div id="announcementList" class="space-y-2.5 my-1 max-h-[220px] overflow-y-auto pr-1">
+                            <!-- Memo 1 -->
+                            <div class="bg-white/70 hover:bg-white border border-white/80 p-3 rounded-2xl transition shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-4 border-l-coral-500">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xs flex-shrink-0 mt-0.5 font-bold">
+                                        <i class="fa-solid fa-bullhorn"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="bg-coral-500 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md">Penting</span>
+                                            <h4 class="text-xs font-bold text-slate-900">Penyata Sumbangan & Yuran BKGK 2026</h4>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">Mohon semua ahli menyemak dan menjelaskan baki yuran tahunan sebelum akhir bulan ini.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end space-x-3 sm:flex-shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
+                                    <span class="text-[10px] font-semibold text-slate-400"><i class="fa-regular fa-clock mr-1"></i>2 Hari Lalu</span>
+                                    <button onclick="showToast('Memo Yuran BKGK 2026')" class="text-coral-600 hover:text-coral-700 text-xs font-bold bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg transition">
+                                        Butiran
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Memo 2 -->
+                            <div class="bg-white/70 hover:bg-white border border-white/80 p-3 rounded-2xl transition shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-4 border-l-blue-500">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xs flex-shrink-0 mt-0.5 font-bold">
+                                        <i class="fa-solid fa-calendar-check"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="bg-blue-500 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md">Program</span>
+                                            <h4 class="text-xs font-bold text-slate-900">Projek Menceriakan Bilik Guru (Ogos 2026)</h4>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">Projek menceriakan bilik guru sedang aktif dijalankan. Kerjasama semua guru dialu-alukan.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end space-x-3 sm:flex-shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
+                                    <span class="text-[10px] font-semibold text-slate-400"><i class="fa-regular fa-clock mr-1"></i>3 Hari Lalu</span>
+                                    <button onclick="showToast('Memo Projek Bilik Guru')" class="text-blue-600 hover:text-blue-700 text-xs font-bold bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition">
+                                        Butiran
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Memo 3 -->
+                            <div class="bg-white/70 hover:bg-white border border-white/80 p-3 rounded-2xl transition shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-4 border-l-emerald-500">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0 mt-0.5 font-bold">
+                                        <i class="fa-solid fa-hand-holding-heart"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="bg-emerald-500 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md">Kebajikan</span>
+                                            <h4 class="text-xs font-bold text-slate-900">Pemasangan Coway di Bilik Guru (Selesai)</h4>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">Pemasangan Coway telah disempurnakan pada Jun 2026 untuk kemudahan warga sekolah.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end space-x-3 sm:flex-shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
+                                    <span class="text-[10px] font-semibold text-slate-400"><i class="fa-regular fa-clock mr-1"></i>1 Minggu Lalu</span>
+                                    <button onclick="showToast('Memo Coway Bilik Guru')" class="text-emerald-600 hover:text-emerald-700 text-xs font-bold bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition">
+                                        Butiran
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kad Program Akan Datang Spotlight -->
+                    <div class="spatial-card rounded-3xl p-5 flex flex-col justify-between space-y-3 relative overflow-hidden bg-gradient-to-br from-white/90 to-orange-50/50">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-coral-500 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg shadow-sm">Program Akan Datang</span>
+                            <span class="text-[10px] font-bold text-slate-400"><i class="fa-regular fa-clock mr-1"></i>Ogos 2026</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="w-full h-32 rounded-2xl overflow-hidden relative shadow-inner">
+                                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=600&q=80" alt="Tempahan Sticker Kenderaan" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+                                <span class="absolute bottom-2 left-2 text-[10px] font-bold text-white bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-md">BKGK SeMaNes</span>
+                            </div>
+                            <h4 class="text-sm font-extrabold text-slate-900">Tempahan Sticker Kenderaan Warga SeMaNes</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2">Pendaftaran pelekat kenderaan rasmi warga SeMaNes akan dibuka tidak lama lagi.</p>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-slate-200/60 pt-3">
+                            <div>
+                                <span class="block text-[10px] text-slate-400 font-semibold">Status Cadangan</span>
+                                <span class="text-xs font-extrabold text-coral-600">Akan Datang (Ogos 2026)</span>
+                            </div>
+                            <button onclick="switchTab('perancangan')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition shadow-md">
+                                Lihat Takwim
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dark-glass-panel rounded-[32px] p-5 sm:p-7 text-white space-y-6 shadow-2xl border border-white/10">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                        
+                        <!-- SECTION 1: USER PROFILE & STAT METRICS -->
+                        <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-lg backdrop-blur-md">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-400 p-0.5 shadow-md flex-shrink-0">
+                                        <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center text-white font-extrabold text-lg">
+                                            <i class="fa-solid fa-user-tie text-orange-400"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-extrabold text-white tracking-tight">Mohd Nazir Bin Majid</h4>
+                                        <p class="text-[11px] text-slate-400 font-medium">@pengerusi_bkgk</p>
+                                    </div>
+                                </div>
+                                <button onclick="openMembersModal()" title="Lihat Senarai Nama Ahli" class="w-8 h-8 rounded-xl bg-orange-500/20 hover:bg-orange-500 text-orange-400 hover:text-white flex items-center justify-center transition border border-orange-500/40">
+                                    <i class="fa-solid fa-users-viewfinder text-xs"></i>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-3 rounded-2xl border border-slate-700/50 text-center">
+                                <div onclick="openMembersModal()" class="space-y-0.5 cursor-pointer hover:bg-slate-800/60 p-1 rounded-xl transition group" title="Klik untuk lihat senarai ahli">
+                                    <span class="block text-sm font-extrabold text-white group-hover:text-orange-400">106</span>
+                                    <span class="block text-[10px] text-slate-400 font-semibold uppercase tracking-wider group-hover:text-orange-300">Ahli <i class="fa-solid fa-list-ul text-[8px] ml-0.5"></i></span>
+                                </div>
+                                <div class="space-y-0.5 border-x border-slate-700/60 p-1">
+                                    <span class="block text-sm font-extrabold text-emerald-400">RM200</span>
+                                    <span class="block text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Yuran/Thn</span>
+                                </div>
+                                <div class="space-y-0.5 p-1">
+                                    <span class="block text-sm font-extrabold text-orange-400">2026</span>
+                                    <span class="block text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Sesi</span>
+                                </div>
+                            </div>
+
+                            <button onclick="openMembersModal()" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2.5 rounded-xl transition shadow-md shadow-orange-500/20 text-center flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-address-book text-xs"></i>
+                                <span>Senarai Ahli (95 Guru, 11 Staf)</span>
+                            </button>
+                        </div>
+
+                        <!-- SECTION 2: INTERACTIVE CALENDAR WIDGET -->
+                        <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg backdrop-blur-md">
+                            <div class="flex items-center justify-between">
+                                <h4 id="calMonthTitle" class="text-xs font-extrabold text-white tracking-wide uppercase">Julai / Ogos 2026</h4>
+                                <div class="flex items-center space-x-1">
+                                    <button onclick="showToast('Bulan sebelumnya')" class="w-7 h-7 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs transition">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <button onclick="showToast('Bulan seterusnya')" class="w-7 h-7 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs transition">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400 pt-1">
+                                <div>Aha</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-300">
+                                <div class="p-1.5 opacity-30">28</div>
+                                <div class="p-1.5 opacity-30">29</div>
+                                <div class="p-1.5 opacity-30">30</div>
+                                <div class="p-1.5">1</div>
+                                <div class="p-1.5">2</div>
+                                <div class="p-1.5">3</div>
+                                <div class="p-1.5">4</div>
+
+                                <div class="p-1.5">5</div>
+                                <div class="p-1.5">6</div>
+                                <div class="p-1.5">7</div>
+                                <div class="p-1.5">8</div>
+                                <div class="p-1.5">9</div>
+                                <div class="p-1.5">10</div>
+                                <div class="p-1.5">11</div>
+
+                                <div class="p-1.5">12</div>
+                                <div class="p-1.5">13</div>
+                                <div class="p-1.5">14</div>
+                                <div class="p-1.5">15</div>
+                                <div class="p-1.5">16</div>
+                                <div class="p-1.5">17</div>
+                                <div class="p-1.5">18</div>
+
+                                <div class="p-1.5">19</div>
+                                <div class="p-1.5">20</div>
+                                <div class="p-1.5">21</div>
+                                <div class="p-1.5 bg-emerald-500 text-slate-950 font-extrabold rounded-xl shadow-md">22</div>
+                                <div class="p-1.5">23</div>
+                                <div class="p-1.5">24</div>
+                                <div class="p-1.5">25</div>
+
+                                <div class="p-1.5">26</div>
+                                <div class="p-1.5">27</div>
+                                <div class="p-1.5 bg-orange-500 text-slate-950 font-extrabold rounded-xl shadow-md">28</div>
+                                <div class="p-1.5">29</div>
+                                <div class="p-1.5">30</div>
+                                <div class="p-1.5">31</div>
+                                <div class="p-1.5 opacity-30">1</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- TAB 2: CARTA ORGANISASI -->
+            <section id="tab-organisasi" class="tab-content hidden space-y-4">
+                <div class="spatial-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Carta Organisasi BKGK SK Mantin</h2>
+                        <p class="text-xs text-slate-500">Barisan Kepimpinan & Ahli Jawatankuasa Sesi 2026</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="openMembersModal()" class="text-[11px] font-extrabold text-coral-600 bg-orange-100/90 hover:bg-orange-200 px-3 py-1 rounded-xl border border-orange-200 transition">
+                            <i class="fa-solid fa-users mr-1.5"></i>106 Ahli BKGK (95 Guru, 11 Staf)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-6 pt-2">
+                    <!-- 1. Penasihat -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-coral-600 bg-orange-100/90 px-3.5 py-1 rounded-full mb-2 border border-orange-200 shadow-sm">
+                            Penasihat
+                        </span>
+                        <div onclick="openMemberModal('En. Muhamad Fadrul bin Ibrahim', 'Penasihat (Guru Besar)')" class="spatial-card cursor-pointer p-4 w-full sm:w-96 text-center rounded-2xl border-2 border-coral-400 hover:scale-[1.02] transition shadow-md">
+                            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">En. Muhamad Fadrul bin Ibrahim</h3>
+                            <p class="text-xs font-bold text-coral-600 mt-1">Guru Besar</p>
+                        </div>
+                    </div>
+
+                    <!-- 2. Naib Penasihat -->
+                    <div class="space-y-2">
+                        <div class="text-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600 bg-blue-100/90 px-3.5 py-1 rounded-full border border-blue-200 shadow-sm">
+                                Naib Penasihat
+                            </span>
+                        </div>
+                        <div class="flex flex-col gap-2.5 max-w-xl mx-auto">
+                            <div onclick="openMemberModal('En. Ainol Azmi bin Ismail', 'Naib Penasihat (PK Pentadbiran & Kurikulum)')" class="spatial-card cursor-pointer p-3.5 text-center rounded-2xl hover:scale-[1.01] transition border-l-4 border-l-blue-500">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">En. Ainol Azmi bin Ismail</h3>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">PK Pentadbiran & Kurikulum</p>
+                            </div>
+                            <div onclick="openMemberModal('En. Wan Halil Bin Wan Chik', 'Naib Penasihat (PK Hal Ehwal Murid)')" class="spatial-card cursor-pointer p-3.5 text-center rounded-2xl hover:scale-[1.01] transition border-l-4 border-l-blue-500">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">En. Wan Halil Bin Wan Chik</h3>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">PK Hal Ehwal Murid</p>
+                            </div>
+                            <div onclick="openMemberModal('Pn. Mastura binti Yusuf', 'Naib Penasihat (PK Kokurikulum)')" class="spatial-card cursor-pointer p-3.5 text-center rounded-2xl hover:scale-[1.01] transition border-l-4 border-l-blue-500">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Pn. Mastura binti Yusuf</h3>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">PK Kokurikulum</p>
+                            </div>
+                            <div onclick="openMemberModal('Pn. Sutha A/P Kesavan', 'Naib Penasihat (PK Petang)')" class="spatial-card cursor-pointer p-3.5 text-center rounded-2xl hover:scale-[1.01] transition border-l-4 border-l-blue-500">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Pn. Sutha A/P Kesavan</h3>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">PK Petang</p>
+                            </div>
+                            <div onclick="openMemberModal('En. Mohd Ali Bin Tumeran', 'Naib Penasihat (PK PPKI)')" class="spatial-card cursor-pointer p-3.5 text-center rounded-2xl hover:scale-[1.01] transition border-l-4 border-l-blue-500">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">En. Mohd Ali Bin Tumeran</h3>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">PK PPKI</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Pengerusi & Naib Pengerusi -->
+                    <div class="space-y-2">
+                        <div class="text-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-purple-600 bg-purple-100/90 px-3.5 py-1 rounded-full border border-purple-200 shadow-sm">
+                                Pengerusi & Naib Pengerusi
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                            <div onclick="openMemberModal('En. Mohd Nazir Bin Majid', 'Pengerusi')" class="spatial-card cursor-pointer p-4 text-center rounded-2xl hover:scale-105 transition border-l-4 border-l-purple-500">
+                                <h3 class="font-extrabold text-slate-900 text-sm">En. Mohd Nazir Bin Majid</h3>
+                                <p class="text-xs font-bold text-purple-600 mt-0.5">Pengerusi</p>
+                            </div>
+                            <div onclick="openMemberModal('Noor Idayu Binti Muhamad', 'Naib Pengerusi')" class="spatial-card cursor-pointer p-4 text-center rounded-2xl hover:scale-105 transition border-l-4 border-l-purple-400">
+                                <h3 class="font-extrabold text-slate-900 text-sm">Noor Idayu Binti Muhamad</h3>
+                                <p class="text-xs font-bold text-purple-600 mt-0.5">Naib Pengerusi</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Setiausaha & Bendahari -->
+                    <div class="space-y-2">
+                        <div class="text-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-100/90 px-3.5 py-1 rounded-full border border-emerald-200 shadow-sm">
+                                Setiausaha & Bendahari
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                            <div onclick="openMemberModal('Puteri Intan Nabilah Binti Jalaluddin', 'Setiausaha')" class="spatial-card cursor-pointer p-4 text-center rounded-2xl hover:scale-105 transition border-l-4 border-l-emerald-500">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Puteri Intan Nabilah Binti Jalaluddin</h3>
+                                <p class="text-xs font-bold text-emerald-600 mt-0.5">Setiausaha</p>
+                            </div>
+                            <div onclick="openMemberModal('Bariah Binti Khalib', 'Naib Setiausaha')" class="spatial-card cursor-pointer p-4 text-center rounded-2xl hover:scale-105 transition border-l-4 border-l-emerald-400">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Bariah Binti Khalib</h3>
+                                <p class="text-xs font-bold text-emerald-600 mt-0.5">Naib Setiausaha</p>
+                            </div>
+                            <div onclick="openMemberModal('Nurul Izzah Farhanah binti Muhammad', 'Bendahari')" class="spatial-card cursor-pointer p-4 text-center rounded-2xl hover:scale-105 transition border-l-4 border-l-amber-500">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Nurul Izzah Farhanah binti Muhammad</h3>
+                                <p class="text-xs font-bold text-amber-600 mt-0.5">Bendahari</p>
+                            </div>
+                            <div onclick="openMemberModal('Nurmujahidah Binti Ismail', 'Naib Bendahari')" class="spatial-card cursor-pointer p-4 text-center rounded-2xl hover:scale-105 transition border-l-4 border-l-amber-400">
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Nurmujahidah Binti Ismail</h3>
+                                <p class="text-xs font-bold text-amber-600 mt-0.5">Naib Bendahari</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Ahli Jawatankuasa (AJK) -->
+                    <div class="space-y-3 pt-2">
+                        <div class="text-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-700 bg-slate-200/90 px-3.5 py-1 rounded-full border border-slate-300 shadow-sm">
+                                Ahli Jawatankuasa (AJK)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                            <div onclick="openMemberModal('Hafiz Amri Bin Ab Rahim', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Hafiz Amri Bin Ab Rahim</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Hanif Bin Abd Rahman', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Hanif Bin Abd Rahman</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Binazeer Binti Mohd Saip', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Binazeer Binti Mohd Saip</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Hamzam Binti Abdul Razak', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Hamzam Binti Abdul Razak</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Sahrizawati Binti Mahbah', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Sahrizawati Binti Mahbah</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Siti Azura Binti Nasarudin', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Siti Azura Binti Nasarudin</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Siti Sumaya Binti Mat Som', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Siti Sumaya Binti Mat Som</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Bazriah Binti Syed Hameed', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Bazriah Binti Syed Hameed</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Syaza Aqilah Binti Mohd Shukor', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Syaza Aqilah Binti Mohd Shukor</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Nor Aini Binti Mohd Yaakop', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Nor Aini Binti Mohd Yaakop</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Mohamad Effendi Bin Rahmat', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Mohamad Effendi Bin Rahmat</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Nurul Hawa Hazimah Binti Zainudin', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Nurul Hawa Hazimah Binti Zainudin</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                            <div onclick="openMemberModal('Suwaibatul Aslamiyah Aliyah Binti Mohd Nidzar', 'Ahli Jawatankuasa')" class="spatial-card cursor-pointer p-3 text-center rounded-xl hover:scale-105 transition">
+                                <h3 class="font-bold text-slate-900 text-xs">Suwaibatul Aslamiyah Aliyah Binti Mohd Nidzar</h3>
+                                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Ahli Jawatankuasa</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PERANCANGAN TAHUNAN -->
+            <section id="tab-perancangan" class="tab-content hidden space-y-4">
+                <div class="spatial-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Perancangan Tahunan BKGK 2026</h2>
+                        <p class="text-xs text-slate-500">Takwim aktiviti dan cadangan pelaksanaan bagi warga SEMANES</p>
+                    </div>
+                    <!-- Filter Buttons -->
+                    <div class="flex flex-wrap gap-1.5" id="planFilterButtons">
+                        <button onclick="filterPlan('semua')" id="planBtn-semua" class="bg-coral-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition">Semua</button>
+                        <button onclick="filterPlan('Selesai')" id="planBtn-Selesai" class="bg-white/80 hover:bg-white text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition">Selesai</button>
+                        <button onclick="filterPlan('Sedang Dijalankan')" id="planBtn-Sedang Dijalankan" class="bg-white/80 hover:bg-white text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition">Sedang Dijalankan</button>
+                        <button onclick="filterPlan('Akan Datang')" id="planBtn-Akan Datang" class="bg-white/80 hover:bg-white text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition">Akan Datang</button>
+                        <button onclick="filterPlan('Ditangguhkan')" id="planBtn-Ditangguhkan" class="bg-white/80 hover:bg-white text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition">Ditangguhkan</button>
+                    </div>
+                </div>
+
+                <div class="spatial-card rounded-2xl overflow-hidden p-2">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900 text-white font-bold uppercase text-[10px] tracking-wider">
+                                    <th class="p-3.5 rounded-l-xl w-12 text-center">Bil</th>
+                                    <th class="p-3.5">Aktiviti</th>
+                                    <th class="p-3.5">Bulan / Tarikh (Cadangan)</th>
+                                    <th class="p-3.5 rounded-r-xl w-36 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200/60 text-slate-700 font-medium" id="planTableBody">
+                                <!-- Row 1 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Selesai">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">1</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Program Iftar Ramadan</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-coral-500"></i>13 Mac 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-circle-check text-[9px]"></i> Selesai
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 2 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Selesai">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">2</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Majlis Persaraan Pn Rohaya binti Othman (PPM Pra sekolah) dengan warga SEMANES</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-coral-500"></i>25 Februari 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-circle-check text-[9px]"></i> Selesai
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 3 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Selesai">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">3</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Majlis Sambutan Aidilfitri, Perpisahan & Persaraan</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-coral-500"></i>03 April 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-circle-check text-[9px]"></i> Selesai
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 4 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Ditangguhkan">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">4</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Lawatan / Hari Keluarga SeMaNes</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-slate-400"></i>Merujuk takwim sekolah</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-clock-rotate-left text-[9px]"></i> Ditangguhkan
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 5 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Selesai">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">5</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Sambutan Hari Guru 2026</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-coral-500"></i>15 Mei 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-circle-check text-[9px]"></i> Selesai
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 6 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Sedang Dijalankan">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">6</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Kutipan Yuran Keahlian</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-clock mr-1.5 text-blue-500"></i>Sepanjang tahun</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-blue-100 text-blue-800 border border-blue-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm animate-pulse">
+                                            <i class="fa-solid fa-spinner text-[9px]"></i> Sedang Dijalankan
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 7 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Selesai">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">7</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Pemasangan Coway di Bilik Guru</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-coral-500"></i>Jun 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-circle-check text-[9px]"></i> Selesai
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 8 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Sedang Dijalankan">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">8</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Projek Menceriakan Bilik Guru</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-blue-500"></i>Ogos 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-blue-100 text-blue-800 border border-blue-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm animate-pulse">
+                                            <i class="fa-solid fa-spinner text-[9px]"></i> Sedang Dijalankan
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 9 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Akan Datang">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">9</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Tempahan Sticker Kenderaan Warga SeMaNes</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-amber-500"></i>Ogos 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-hourglass-start text-[9px]"></i> Akan Datang
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 10 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Akan Datang">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">10</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Program Tambah Dana BKGK pada Hari Keusahawanan</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-amber-500"></i>Oktober 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-hourglass-start text-[9px]"></i> Akan Datang
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 11 -->
+                                <tr class="plan-row hover:bg-white/60 transition" data-status="Akan Datang">
+                                    <td class="p-3.5 text-center font-bold text-slate-400">11</td>
+                                    <td class="p-3.5 font-bold text-slate-900">Majlis Makan Malam / Hi Tea Akhir Tahun</td>
+                                    <td class="p-3.5 text-slate-600"><i class="fa-regular fa-calendar mr-1.5 text-amber-500"></i>November 2026</td>
+                                    <td class="p-3.5 text-center">
+                                        <span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-hourglass-start text-[9px]"></i> Akan Datang
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: LAPORAN AKTIVITI PROGRAM (CANVA EMBED) -->
+            <section id="tab-laporan" class="tab-content hidden space-y-4">
+                <div class="spatial-card rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-file-lines text-coral-500"></i>
+                            <span>Laporan Aktiviti Program BKGK</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Paparan Dokumen Laporan Aktiviti BKGK oleh Puteri Intan Nabilah Binti Jalaluddin</p>
+                    </div>
+                    <a href="https://www.canva.com/design/DAHQLTtqto8/uaJHx0G8CIloAEgz6am9bg/view?utm_content=DAHQLTtqto8&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener" class="bg-coral-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-md shadow-orange-500/20 flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>Buka di Canva</span>
+                    </a>
+                </div>
+
+                <!-- Canva Embed Wrapper Card -->
+                <div class="spatial-card rounded-3xl p-3 sm:p-5 flex flex-col items-center">
+                    <div class="w-full relative rounded-2xl overflow-hidden shadow-lg border border-slate-200/80 bg-white" style="position: relative; width: 100%; height: 0; padding-top: 141.4286%; overflow: hidden; will-change: transform;">
+                        <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0; margin: 0;"
+                            src="https://www.canva.com/design/DAHQLTtqto8/uaJHx0G8CIloAEgz6am9bg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
+                        </iframe>
+                    </div>
+                    <div class="mt-3 text-center text-xs text-slate-500">
+                        <p>Dokumen Disediakan Oleh: <span class="font-bold text-slate-800">PUTERI INTAN NABILAH BINTI JALALUDDIN</span> (Setiausaha BKGK SK Mantin)</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- MODALS SECTION -->
+    <!-- Member Quick Detail Modal -->
+    <div id="memberModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="spatial-card rounded-3xl max-w-xs w-full p-6 text-center space-y-3 shadow-2xl">
+            <div class="w-12 h-12 bg-orange-100 border border-orange-200 rounded-2xl mx-auto flex items-center justify-center text-coral-600 text-lg shadow-sm">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <h3 id="modalMemberName" class="font-extrabold text-slate-900 text-sm">Nama AJK</h3>
+            <p id="modalMemberRole" class="text-xs text-coral-600 font-bold">Jawatan</p>
+            <div class="text-xs text-slate-600 bg-white/70 p-3 rounded-2xl space-y-1 text-left border border-slate-200">
+                <p class="flex items-center gap-2"><i class="fa-solid fa-school text-slate-400"></i> SK Mantin</p>
+                <p class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> BKGK Sesi 2026/2027</p>
+            </div>
+            <button onclick="closeModal('memberModal')" class="w-full bg-slate-900 text-white py-2.5 rounded-2xl text-xs font-bold shadow-md hover:bg-slate-800 transition">Tutup</button>
+        </div>
+    </div>
+
+    <!-- MODAL SENARAI AHLI BKGK (95 GURU, 11 STAF) -->
+    <div id="membersListModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="spatial-card rounded-3xl max-w-3xl w-full max-h-[88vh] p-5 sm:p-6 flex flex-col space-y-4 shadow-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-base shadow-md shadow-orange-500/20">
+                        <i class="fa-solid fa-users text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Senarai Nama Ahli BKGK SK Mantin</h3>
+                        <p class="text-xs text-slate-500">Dokumen Panduan Pengurusan Sesi 2026 (106 Orang)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('membersListModal')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center space-x-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                    <button id="filterBtnAll" onclick="filterMembers('semua')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition shadow-sm">
+                        Semua (106)
+                    </button>
+                    <button id="filterBtnGuru" onclick="filterMembers('guru')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        Guru (95)
+                    </button>
+                    <button id="filterBtnStaf" onclick="filterMembers('staf')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        Staf Sokongan (11)
+                    </button>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="memberSearchInput" onkeyup="searchMembers()" placeholder="Cari nama atau jawatan..." class="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-coral-500">
+                </div>
+            </div>
+
+            <div id="membersContainer" class="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh]">
+                <!-- Item nama dimasukkan menerusi JavaScript -->
+            </div>
+
+            <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+                <span id="memberCountText">Menampilkan 106 Ahli</span>
+                <button onclick="closeModal('membersListModal')" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold shadow-md hover:bg-slate-800 transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SENARAI PENERIMA SUMBANGAN PRIHATIN BKGK (14 PENERIMA) -->
+    <div id="welfareModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="spatial-card rounded-3xl max-w-2xl w-full max-h-[88vh] p-5 sm:p-6 flex flex-col space-y-4 shadow-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-base shadow-md shadow-emerald-500/20">
+                        <i class="fa-solid fa-hand-holding-heart text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Penerima Sumbangan Prihatin BKGK</h3>
+                        <p class="text-xs text-slate-500">Rekod Bantuan Kebajikan Sesi 2026 (14 Penerima)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('welfareModal')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto pr-1 space-y-4 max-h-[60vh]">
+                <!-- Kategori 1: Kemasukan Wad -->
+                <div class="space-y-2">
+                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Kemasukan Wad (2 Orang)</h4>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-hospital"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">En. Muhamad Fadrul bin Ibrahim</h5>
+                                <p class="text-[10px] text-blue-600 font-medium">Sumbangan Rawatan Wad</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-hospital"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Murni binti Salleh</h5>
+                                <p class="text-[10px] text-blue-600 font-medium">Sumbangan Rawatan Wad</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kategori 2: Kematian / Takziah -->
+                <div class="space-y-2">
+                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Kematian / Takziah (7 Orang)</h4>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Juhaily binti Idris</h5>
+                                <p class="text-[10px] text-rose-600 font-medium">Sumbangan Takziah</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Noorlelawati binti Aman</h5>
+                                <p class="text-[10px] text-rose-600 font-medium">Sumbangan Takziah</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">En. Mohamad Affendy bin Rahmat</h5>
+                                <p class="text-[10px] text-rose-600 font-medium">Sumbangan Takziah</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Maliga</h5>
+                                <p class="text-[10px] text-rose-600 font-medium">Sumbangan Takziah</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">En. Ali bin Tumeran</h5>
+                                <p class="text-[10px] text-rose-600 font-medium">Sumbangan Takziah</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Roszida binti Ibrahim</h5>
+                                <p class="text-[10px] text-rose-600 font-medium">Sumbangan Takziah</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Nurul Hawa Hazimah binti Zainudin</h5>
+                                <p class="text-[10px] text-rose-600 font-medium">Sumbangan Takziah</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kategori 3: Bersara & Berpindah -->
+                <div class="space-y-2">
+                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Bersara & Kenaikan Pangkat (2 Orang)</h4>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Rohaya binti Othman</h5>
+                                <p class="text-[10px] text-amber-600 font-medium">Saguhati Persaraan</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-plane-departure"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Zety Akhtar binti Baharudin</h5>
+                                <p class="text-[10px] text-amber-600 font-medium">Saguhati Kenaikan Pangkat</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kategori 4: Perpidahan Stesen Berkhidmat -->
+                <div class="space-y-2">
+                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Perpindahan Stesen Berkhidmat (3 Orang)</h4>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Anusha A/P Chelaturai</h5>
+                                <p class="text-[10px] text-emerald-600 font-medium">Perpindahan Stesen Berkhidmat</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-baby"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Cik Khadijah binti Jaafar</h5>
+                                <p class="text-[10px] text-emerald-600 font-medium">Perpindahan Stesen Berkhidmat</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3 rounded-2xl flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <i class="fa-solid fa-baby"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-bold text-slate-900 truncate">Pn. Nurizan binti Tahir</h5>
+                                <p class="text-[10px] text-emerald-600 font-medium">Tamat Perkhidmatan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+                <span>Jumlah: 14 Penerima Sesi 2026</span>
+                <button onclick="closeModal('welfareModal')" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold shadow-md hover:bg-slate-800 transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Memo -->
+    <div id="addMemoModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="spatial-card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="font-extrabold text-slate-900 text-sm">Tambah Memo Program Baharu</h3>
+                <button onclick="closeModal('addMemoModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleNewMemo(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tajuk Memo</label>
+                    <input type="text" id="inputMemoTitle" required class="w-full p-2.5 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-coral-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Butiran Memo</label>
+                    <textarea id="inputMemoContent" rows="3" required class="w-full p-2.5 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-coral-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('addMemoModal')" class="px-4 py-2 bg-slate-100 rounded-xl text-slate-600 font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-coral-500 text-white rounded-xl font-bold shadow-md shadow-orange-500/30">Siar Memo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900/90 text-white text-xs px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-xl border border-white/20 transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2">
+        <i class="fa-solid fa-circle-check text-coral-400"></i>
+        <span id="toastMessage">Sistem sedia.</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Data Lengkap Ahli BKGK SK Mantin (95 Guru + 11 Staf = 106 Ahli)
+        const bkgkMembersData = [
+            // Barisan Pentadbiran & Guru (95)
+            { name: "MUHAMAD FADRUL BIN IBRAHIM", role: "Guru Besar (Penasihat)", cat: "guru" },
+            { name: "AINOL AZMI BIN ISMAIL", role: "GPK Pentadbiran & Kurikulum", cat: "guru" },
+            { name: "WAN HALIL BIN WAN CHIK", role: "GPK Hal Ehwal Murid", cat: "guru" },
+            { name: "MASTURA BINTI YUSUF", role: "GPK Kokurikulum", cat: "guru" },
+            { name: "SUTHA A/P KESAVAN", role: "GPK Petang", cat: "guru" },
+            { name: "MOHD ALI BIN TUMERAN", role: "GPK Pendidikan Khas", cat: "guru" },
+            { name: "SHERMALA A/P SIVABALAN", role: "Guru Bimbingan & Kaunseling", cat: "guru" },
+            { name: "NURUL IZZAH FARHANAH BINTI MUHAMMAD", role: "Guru Bimbingan & Kaunseling", cat: "guru" },
+            { name: "GUNAVANTHI A/P ANDI", role: "Guru Bimbingan & Kaunseling", cat: "guru" },
+            { name: "ROSZIDA BINTI IBRAHIM", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SITI KHADIJAH BINTI MOHAMMAD", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NUR HIDAYAH BINTI MOHD YUSOF", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "AHMAD KHUMAENI BIN ISMAIL", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "AISYAH AL-MARDHIAH BINTI DOL HAMID", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "ANA HAIRANI YUSNITA BINTI MOHD YUSOFF", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NADASOFA' BINTI RAFIAI", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "NORHAYATI BT HAMID", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "NORSAZILAH BINTI MOHD GHAZALI", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "NORWAHIDAH BINTI MIHAT", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "SYAZA AQILAH BINTI MOHD SHUKOR", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "KHAIRUL AFIFI BIN MOHAMAD", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "MURNI BINTI SALLEH", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "JUSAIZAN BINTI MAT JUSOH", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "ABDUL BASITH BIN MOHAMAD SHARIPODDIN", role: "Guru Pendidikan Khas", cat: "guru" },
+            { name: "AQLIMA BINTI KAMARAZAMAN", role: "Guru Pra Sekolah", cat: "guru" },
+            { name: "ASPALAILA BTE RAMLI", role: "Guru Pra Sekolah", cat: "guru" },
+            { name: "NUR HAZWANI BINTI ABD. HADI", role: "Guru Pra Sekolah", cat: "guru" },
+            { name: "NOR AINI BINTI MOHD YAAKOP", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "ANI BINTI SEMAIL", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "ANIS ATIERAH BINTI MOHAMAD NOOR", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "ANURATHA A/P MOHANAN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NUR HUSNINA IZZATI BINTI ABDUL RAZAK", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "ASNONY BINTI ALWY", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "AZEAN BINTI ZAINUN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "BARIAH BINTI KHALIB", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "BAZRIAH BINTI SYAD HAMEED", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "BINAZEER BINTI MOHD SAIP", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "CHE AZHAR B CHE YUSOF", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "FAHIMAH BINTI ZAINON", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "FAIZAH BINTI ZAINUDIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "FATIN FARHANA BINTI FARID", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "FURAIZA BINTI ABDUL AZIZ", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "HAFIZ AMRI BIN AB RAHIM", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "HAMZAM BINTI ABD RAZAK", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "HANIF BIN ABD RAHMAN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "HASNI BINTI YAACOB", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "HELMEY TAMIZI BIN MD YASSIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "JANNATUN NAIMAH BINTI MOKHNI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "KHAIRIAH BINTI MOHD RADZI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "KHAIRUL AZMAN BIN DIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "MEOR ABDUL RAHMAN BIN HASNUL", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "MOHAMAD EFFENDY BIN RAHMAT", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "MOHAMAD FAHMY HAKIMI BIN NADZRI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "MOHD NAZIR BIN MAJID", role: "Guru Akademik Biasa (Pengerusi)", cat: "guru" },
+            { name: "MUHAMMAD NUR FIKRI B. MOHD. ZAINURI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "MUHAMMAD SYAMIM BIN JAMALUDIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NASHUHA BINTI MOHD ZAHID", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NAZRI BIN AZMI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NIK ADILAH BT NIK YUSUF", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NOOR IDAYU BINTI MUHAMAD", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NOORLELAWATI BINTI AMAN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NOR AZILA BINTI SHAHRUDDIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NOR BAIZURA BINTI ABD SAMAT", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NOR HANISAH BINTI MOHAMED", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NOR KHAIRI BIN KAMARUDDIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NORA'AZAH BT HARON", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NORAFIDAH BINTI MOHAMAD", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NORAZILAH BINTI ABDUL WAHAB", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NORHASNIDAH BINTI RISWAN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NUR AMIRA BINTI AKASHAH", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NUR ANNA AS SAIF BINTI MOHAMAD", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NURI MOHD ISKANDAR SHAH B. IDRIS", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NURMUJAHIDAH BINTI ISMAIL", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NURUL SAAKINAH BINTI MOHAMED", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NURUL SHAZUANI BINTI AZAHARI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "NURULHANNAN BINTI ZULKIFLI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "PUTERI INTAN NABILAH BINTI JALALUDDIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "RODZIAH BINTI ZAKARIYA", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "ROKIAH BINTI YAACOB", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "RUZNITA BINTI OMAR", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SAABAN BIN AHMAD", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SAHRIZAWATI BINTI MAHBAH", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SALASIAH BINTI MOHARAM @ JANTAN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SITI AZURA BINTI NASARUDIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SITI FATIMAH BINTI MOHD JANIS", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SITI MARZATUL SYITA BINTI MALEK", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SITI SUMAYA BINTI MAT SOM", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SITI ZAIDAH BINTI AMRAN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SIVASANGKARI A/P VIJAYAKUMAR", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SUZILA BINTI ABD SAMAD", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "SUZILAWATI BINTI IBRAHIM", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "WAHIDAH NABILAH BINTI MOHD YASIN", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "WAN NOOR HIDAYATI BINTI WAN HASANI", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "WONG MEE NGIIK", role: "Guru Akademik Biasa", cat: "guru" },
+            { name: "ZAIRY BIN MD YUNUS", role: "Guru Akademik Biasa", cat: "guru" },
+
+            // Senarai Staf Sokongan / AKP (11)
+            { name: "NORAZLINDA BINTI AB MAJID", role: "Pembantu Tadbir", cat: "staf" },
+            { name: "JUHAILY BINTI IDRIS", role: "Pembantu Tadbir", cat: "staf" },
+            { name: "INTAN ZAHARAH BINTI MOHD ZIN", role: "Pembantu Kewangan", cat: "staf" },
+            { name: "SUZYLYANA BINTI RAMLI", role: "Pembantu Khidmat Am", cat: "staf" },
+            { name: "SITI NURUL NADIA BINTI ROZMI", role: "Pembantu Khidmat Am", cat: "staf" },
+            { name: "NURUL HAWA HAZIMAH BINTI ZAINUDIN", role: "PPM Pra Sekolah", cat: "staf" },
+            { name: "RUZAINI BINTI ABU BAKAR", role: "PPM Pra Sekolah", cat: "staf" },
+            { name: "ROSZITA BINTI MD TABRI", role: "PPM Pendidikan Khas", cat: "staf" },
+            { name: "NOOR FAZILAH BINTI NASIRAN", role: "PPM Pendidikan Khas", cat: "staf" },
+            { name: "NOR ASMA HUSNA BINTI RAHMAN ALI", role: "PPM Pendidikan Khas", cat: "staf" },
+            { name: "NORFAZRIEN FAZLYANA BINTI ABDULLAH", role: "PPM Pra Sekolah", cat: "staf" },
+        ];
+
+        let currentFilter = 'semua';
+
+        function switchTab(tabId) {
+            // Hide all tab contents
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.add('hidden'));
+
+            // Reset navigation button states
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => {
+                btn.classList.remove('nav-active');
+                btn.classList.add('text-slate-500');
+            });
+
+            // Show selected tab content
+            const selectedTab = document.getElementById(`tab-${tabId}`);
+            if (selectedTab) {
+                selectedTab.classList.remove('hidden');
+            }
+
+            // Set selected nav button active
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('nav-active');
+                activeBtn.classList.remove('text-slate-500');
+            }
+
+            // Optional page title update based on active tab
+            const pageTitle = document.getElementById('pageTitle');
+            if (pageTitle) {
+                if (tabId === 'utama') {
+                    pageTitle.innerHTML = `<span>Selamat Datang ke Portal e-BKGK</span> <span class="inline-block animate-bounce">👋</span>`;
+                } else if (tabId === 'organisasi') {
+                    pageTitle.innerHTML = `<span>Carta Organisasi BKGK</span> <i class="fa-solid fa-sitemap text-coral-500 text-lg"></i>`;
+                } else if (tabId === 'perancangan') {
+                    pageTitle.innerHTML = `<span>Perancangan Tahunan 2026</span> <i class="fa-regular fa-calendar-check text-coral-500 text-lg"></i>`;
+                } else if (tabId === 'laporan') {
+                    pageTitle.innerHTML = `<span>Laporan Aktiviti Program</span> <i class="fa-solid fa-file-lines text-coral-500 text-lg"></i>`;
+                }
+            }
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openMemberModal(name, role) {
+            document.getElementById('modalMemberName').textContent = name;
+            document.getElementById('modalMemberRole').textContent = role;
+            openModal('memberModal');
+        }
+
+        function openWelfareModal() {
+            openModal('welfareModal');
+        }
+
+        function openMembersModal() {
+            renderMembersList(bkgkMembersData);
+            openModal('membersListModal');
+        }
+
+        function renderMembersList(data) {
+            const container = document.getElementById('membersContainer');
+            if (!container) return;
+
+            container.innerHTML = '';
+            data.forEach((m, idx) => {
+                const isGuru = m.cat === 'guru';
+                const card = document.createElement('div');
+                card.className = "bg-white/80 border border-slate-200/80 hover:border-coral-400 p-3 rounded-2xl flex items-center justify-between transition shadow-sm hover:shadow-md";
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <div class="w-8 h-8 rounded-xl ${isGuru ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600'} flex items-center justify-center text-xs font-bold flex-shrink-0">
+                            ${idx + 1}
+                        </div>
+                        <div class="min-w-0">
+                            <h5 class="text-xs font-bold text-slate-900 truncate">${m.name}</h5>
+                            <p class="text-[10px] ${isGuru ? 'text-coral-600' : 'text-blue-600'} font-semibold truncate">${m.role}</p>
+                        </div>
+                    </div>
+                    <span class="text-[9px] font-extrabold uppercase ${isGuru ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-blue-50 text-blue-600 border border-blue-200'} px-2 py-0.5 rounded-md flex-shrink-0">
+                        ${isGuru ? 'Guru' : 'Staf'}
+                    </span>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('memberCountText').textContent = `Menampilkan ${data.length} Ahli`;
+        }
+
+        function filterMembers(category) {
+            currentFilter = category;
+            
+            // Toggle filter button styles
+            const btnAll = document.getElementById('filterBtnAll');
+            const btnGuru = document.getElementById('filterBtnGuru');
+            const btnStaf = document.getElementById('filterBtnStaf');
+
+            [btnAll, btnGuru, btnStaf].forEach(b => {
+                if (b) {
+                    b.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+                }
+            });
+
+            if (category === 'semua' && btnAll) {
+                btnAll.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition shadow-sm";
+            } else if (category === 'guru' && btnGuru) {
+                btnGuru.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition shadow-sm";
+            } else if (category === 'staf' && btnStaf) {
+                btnStaf.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition shadow-sm";
+            }
+
+            searchMembers();
+        }
+
+        function searchMembers() {
+            const query = (document.getElementById('memberSearchInput').value || '').toLowerCase();
+            let filtered = bkgkMembersData;
+
+            if (currentFilter !== 'semua') {
+                filtered = filtered.filter(m => m.cat === currentFilter);
+            }
+
+            if (query) {
+                filtered = filtered.filter(m => m.name.toLowerCase().includes(query) || m.role.toLowerCase().includes(query));
+            }
+
+            renderMembersList(filtered);
+        }
+
+        function filterPlan(status) {
+            const rows = document.querySelectorAll('.plan-row');
+            rows.forEach(row => {
+                const rowStatus = row.getAttribute('data-status');
+                if (status === 'semua' || rowStatus === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Update button styles
+            const filterBtns = document.querySelectorAll('#planFilterButtons button');
+            filterBtns.forEach(btn => {
+                btn.className = "bg-white/80 hover:bg-white text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition";
+            });
+
+            const activeFilterBtn = document.getElementById(`planBtn-${status}`);
+            if (activeFilterBtn) {
+                activeFilterBtn.className = "bg-coral-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition";
+            }
+        }
+
+        function handleNewMemo(e) {
+            e.preventDefault();
+            const title = document.getElementById('inputMemoTitle').value;
+            const content = document.getElementById('inputMemoContent').value;
+
+            if (!title || !content) return;
+
+            const list = document.getElementById('announcementList');
+            const newMemo = document.createElement('div');
+            newMemo.className = "bg-white/70 hover:bg-white border border-white/80 p-3 rounded-2xl transition shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-4 border-l-coral-500";
+            newMemo.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xs flex-shrink-0 mt-0.5 font-bold">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-coral-500 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md">Baharu</span>
+                            <h4 class="text-xs font-bold text-slate-900">${title}</h4>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${content}</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end space-x-3 sm:flex-shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
+                    <span class="text-[10px] font-semibold text-slate-400"><i class="fa-regular fa-clock mr-1"></i>Baru Sahaja</span>
+                    <button onclick="showToast('${title}')" class="text-coral-600 hover:text-coral-700 text-xs font-bold bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg transition">
+                        Butiran
+                    </button>
+                </div>
+            `;
+
+            list.prepend(newMemo);
+            closeModal('addMemoModal');
+            document.getElementById('inputMemoTitle').value = '';
+            document.getElementById('inputMemoContent').value = '';
+            showToast('Memo baharu berjaya disiarkan!');
+        }
+
+        function handleGlobalSearch() {
+            const query = (document.getElementById('globalSearch').value || '').toLowerCase();
+            if (!query) return;
+
+            if (query.includes('laporan') || query.includes('aktiviti') || query.includes('canva')) {
+                switchTab('laporan');
+            } else if (query.includes('carta') || query.includes('ajk') || query.includes('organisasi')) {
+                switchTab('organisasi');
+            } else if (query.includes('takwim') || query.includes('perancangan') || query.includes('iftar')) {
+                switchTab('perancangan');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            if (toast && toastMsg) {
+                toastMsg.textContent = msg;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            }
+        }
+
+        window.onload = function() {
+            renderMembersList(bkgkMembersData);
+        };
+    </script>
+</body>
+</html>
